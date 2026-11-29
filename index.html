@@ -73,7 +73,7 @@
         <p class="app-action-sub">下载后用手机号注册即可，会员和记录都保存在 App 里。</p>
         <button id="downloadBtn2" class="bind-btn" type="button">下载 App（安卓）</button>
         <p id="wechatTip" class="wx-tip hidden">
-          微信内不能直接下载：点右上角「…」→「在浏览器打开」，再点下载。
+          微信内不能直接下载：点按钮会复制下载链接，打开浏览器粘贴即可下载。
         </p>
       </div>
     </section>
@@ -83,9 +83,9 @@
 
   <div id="wxModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="wxModalTitle">
     <div class="modal-card">
-      <div id="wxModalTitle" class="modal-title">请先在浏览器打开</div>
-      <p class="modal-text">微信内不能直接下载安装包。请点右上角「…」→「在浏览器打开」，再点下载。</p>
-      <button id="copyBtn" class="modal-btn" type="button">复制本页链接</button>
+      <div id="wxModalTitle" class="modal-title">下载链接已复制</div>
+      <p id="wxModalText" class="modal-text">正在复制下载链接...</p>
+      <button id="copyBtn" class="modal-btn" type="button">再复制一次</button>
       <button id="closeModal" class="modal-ghost" type="button">我知道了</button>
     </div>
   </div>

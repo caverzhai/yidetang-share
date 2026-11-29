@@ -160,7 +160,7 @@
   }
 
   function loadVersion() {
-    getJson('/api/version/latest')
+    return getJson('/api/version/latest')
       .then(function (data) {
         var url = data && data.version && data.version.apk_url ? data.version.apk_url : ''
         if (!url) return
@@ -169,22 +169,35 @@
       .catch(function () {})
   }
 
-  function copyText(text, done) {
+  function copyText(text, done, fail) {
     function fallback() {
       var input = document.createElement('textarea')
       input.value = text
-      input.setAttribute('readonly', 'readonly')
       input.style.position = 'fixed'
-      input.style.left = '-9999px'
+      input.style.top = '0'
+      input.style.left = '0'
+      input.style.width = '1px'
+      input.style.height = '1px'
+      input.style.opacity = '0.01'
+      input.style.zIndex = '9999'
+      input.style.fontSize = '16px'
+      input.style.border = '0'
       document.body.appendChild(input)
+      input.focus()
       input.select()
       try {
-        document.execCommand('copy')
-        done()
-      } catch (e) {
-        toast('请长按地址栏复制链接')
-      }
+        input.setSelectionRange(0, text.length)
+      } catch (e) {}
+      var ok = false
+      try {
+        ok = document.execCommand('copy')
+      } catch (e) {}
       document.body.removeChild(input)
+      if (ok) {
+        if (done) done()
+      } else if (fail) {
+        fail()
+      }
     }
 
     if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
@@ -194,7 +207,9 @@
     }
   }
 
-  function openWechatModal() {
+  function openWechatModal(message) {
+    setText('wxModalTitle', '准备下载')
+    setText('wxModalText', message || '微信内不能直接下载安装包。')
     show($('wxModal'))
   }
 
@@ -202,9 +217,28 @@
     hide($('wxModal'))
   }
 
+  function copyDownloadLink() {
+    var link = apkUrl || location.href
+    copyText(link, function () {
+      setText('wxModalTitle', '下载链接已复制')
+      setText('wxModalText', '请打开手机浏览器，把刚才复制的链接粘贴到地址栏，就能直接下载安装包。')
+      setText('copyBtn', '再复制一次')
+      toast('下载链接已复制')
+    }, function () {
+      setText('wxModalTitle', '请复制下载链接')
+      setText('wxModalText', '自动复制失败，请点下面的按钮再试一次，然后打开浏览器粘贴下载。')
+      setText('copyBtn', '复制下载链接')
+    })
+  }
+
   function downloadApp() {
     if (isWechat) {
-      openWechatModal()
+      openWechatModal('正在复制下载链接...')
+      if (apkUrl) {
+        copyDownloadLink()
+      } else {
+        loadVersion().then(copyDownloadLink)
+      }
       return
     }
     if (!apkUrl) {
@@ -217,6 +251,9 @@
   function init() {
     if (isWechat) {
       show($('wechatTip'))
+      setText('downloadBtn', '复制下载链接，去浏览器下载')
+      setText('downloadBtn2', '复制下载链接（安卓）')
+      setText('errorDownload', '复制下载链接，去浏览器下载')
     }
     if (cfg.fullAppUrl) {
       var fullLink = $('fullAppLink')
@@ -230,11 +267,7 @@
     $('downloadBtn2').addEventListener('click', downloadApp)
     $('errorDownload').addEventListener('click', downloadApp)
     $('closeModal').addEventListener('click', closeWechatModal)
-    $('copyBtn').addEventListener('click', function () {
-      copyText(location.href, function () {
-        toast('链接已复制，请粘贴到浏览器打开')
-      })
-    })
+    $('copyBtn').addEventListener('click', copyDownloadLink)
     $('wxModal').addEventListener('click', function (e) {
       if (e.target === $('wxModal')) closeWechatModal()
     })
