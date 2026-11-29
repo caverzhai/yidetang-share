@@ -32,9 +32,12 @@
       <div id="content" class="hidden">
         <div id="fromLine" class="from-line"></div>
 
-        <div class="guest-strip">
-          <span class="gs-badge">新人福利</span>
-          <span id="guestText">下载 App 用手机号注册，领 3 天体验会员</span>
+        <div id="guestStrip" class="guest-strip">
+          <span id="guestBadge" class="gs-badge">新人福利</span>
+          <span id="guestText">正在为你锁定游客会员...</span>
+        </div>
+        <div id="bindRow" class="bind-row hidden">
+          <button id="bindBtn" class="bind-link" type="button">绑定手机号，锁定权益</button>
         </div>
 
         <div id="guaRow" class="gua-row"></div>
@@ -69,8 +72,8 @@
       </div>
 
       <div class="app-action">
-        <div class="app-action-title">下载后注册，可领体验会员</div>
-        <p class="app-action-sub">下载后用手机号注册即可，会员和记录都保存在 App 里。</p>
+        <div id="appActionTitle" class="app-action-title">下载后注册，可领体验会员</div>
+        <p id="appActionSub" class="app-action-sub">下载后用手机号注册即可，会员和记录都保存在 App 里。</p>
         <button id="downloadBtn2" class="bind-btn" type="button">下载 App（安卓）</button>
         <p id="wechatTip" class="wx-tip hidden">
           微信内不能直接下载：点按钮会复制下载链接，打开浏览器粘贴即可下载。
@@ -87,6 +90,20 @@
       <p id="wxModalText" class="modal-text">正在复制下载链接...</p>
       <button id="copyBtn" class="modal-btn" type="button">再复制一次</button>
       <button id="closeModal" class="modal-ghost" type="button">我知道了</button>
+    </div>
+  </div>
+
+  <div id="bindModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bindModalTitle">
+    <div class="modal-card">
+      <div id="bindModalTitle" class="modal-title">绑定手机号，锁定游客权益</div>
+      <p class="modal-text">绑定后下载 App，用这个手机号和密码登录，3 天会员、邀请关系和记录都保留。</p>
+      <label class="field-label" for="bindPhone">手机号</label>
+      <input id="bindPhone" class="field-input" type="tel" inputmode="numeric" maxlength="20" placeholder="输入手机号" />
+      <label class="field-label" for="bindPassword">设置登录密码</label>
+      <input id="bindPassword" class="field-input" type="password" maxlength="32" placeholder="至少 6 位" />
+      <p id="bindError" class="field-error hidden"></p>
+      <button id="bindSubmit" class="modal-btn" type="button">确认绑定</button>
+      <button id="bindClose" class="modal-ghost" type="button">稍后再说</button>
     </div>
   </div>
 </body>

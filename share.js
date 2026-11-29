@@ -14,6 +14,9 @@
   var errorEl = document.getElementById('error')
   var contentEl = document.getElementById('content')
   var toastTimer = null
+  var GUEST_KEY = 'yidetang_guest_key'
+  var guestToken = ''
+  var guestUser = null
 
   function $(id) {
     return document.getElementById(id)
@@ -72,6 +75,189 @@
     })
   }
 
+  function postJson(path, body, token) {
+    if (!API) return Promise.reject(new Error('接口地址未配置'))
+    var headers = { Accept: 'application/json', 'Content-Type': 'application/json' }
+    if (token) headers.Authorization = 'Bearer ' + token
+    return fetch(API + path, {
+      method: 'POST',
+      headers: headers,
+      body: JSON.stringify(body || {}),
+      cache: 'no-store'
+    }).then(function (res) {
+      return res.json().catch(function () { return {} }).then(function (data) {
+        if (!res.ok) throw new Error(data.error || '请求失败')
+        return data
+      })
+    })
+  }
+
+  function storageGet(key) {
+    try { return localStorage.getItem(key) || '' } catch (e) { return '' }
+  }
+
+  function storageSet(key, value) {
+    try { localStorage.setItem(key, value) } catch (e) {}
+  }
+
+  function readCookie(key) {
+    var pairs = String(document.cookie || '').split(';')
+    for (var i = 0; i < pairs.length; i++) {
+      var parts = pairs[i].trim().split('=')
+      if (parts[0] === key) return decodeURIComponent(parts.slice(1).join('='))
+    }
+    return ''
+  }
+
+  function writeCookie(key, value) {
+    try {
+      document.cookie = key + '=' + encodeURIComponent(value) + '; path=/; max-age=' + (30 * 86400) + '; SameSite=Lax'
+    } catch (e) {}
+  }
+
+  function randomGuestKey() {
+    try {
+      if (window.crypto && window.crypto.randomUUID) return window.crypto.randomUUID().replace(/-/g, '')
+    } catch (e) {}
+    return 'g' + Date.now().toString(36) + Math.random().toString(36).slice(2, 12)
+  }
+
+  function getGuestKey() {
+    var key = storageGet(GUEST_KEY) || readCookie(GUEST_KEY) || ''
+    if (!/^[A-Za-z0-9_-]{16,64}$/.test(key)) {
+      key = randomGuestKey()
+      storageSet(GUEST_KEY, key)
+      writeCookie(GUEST_KEY, key)
+    }
+    return key
+  }
+
+  function maskPhone(phone) {
+    var s = String(phone || '')
+    if (s.length < 7) return s
+    return s.slice(0, 3) + '****' + s.slice(-4)
+  }
+
+  function isExpiredAt(value) {
+    var time = Date.parse(String(value || '').replace(/-/g, '/'))
+    return Boolean(time) && time < Date.now()
+  }
+
+  function claimGuest(shareId) {
+    return postJson('/api/share/claim', {
+      shareId: shareId,
+      guestKey: getGuestKey()
+    }).then(function (data) {
+      if (data && data.token) guestToken = data.token
+      if (data && data.user) guestUser = data.user
+      updateGuestUI(data)
+      return data
+    })
+  }
+
+  function updateGuestUI(claim) {
+    if (!claim || !claim.user) return
+    var days = Number(claim.guestDays) || 3
+    var expiresAt = String(claim.expiresAt || claim.user.memberExpiresAt || '')
+    var expired = isExpiredAt(expiresAt)
+    var strip = $('guestStrip')
+    if (strip) {
+      strip.classList.add('locked')
+      strip.classList.remove('expired')
+    }
+    setText('guestBadge', '已锁定')
+
+    if (!claim.user.isGuest) {
+      setText('guestText', '手机号 ' + maskPhone(claim.user.phone) + ' 已绑定，游客会员和邀请关系已保留')
+      hide($('bindRow'))
+      setText('appActionTitle', '手机号已绑定，下载 App 直接登录')
+      setText('appActionSub', '下载 App 后用这个手机号和密码登录，3 天会员、邀请关系和记录都会保留。')
+      return
+    }
+
+    if (expired) {
+      if (strip) strip.classList.add('expired')
+      setText('guestBadge', '已到期')
+      setText('guestText', '上次的游客会员已到期，下载 App 用手机号注册可领 ' + days + ' 天')
+      hide($('bindRow'))
+      setText('appActionTitle', '游客会员已到期，下载 App 重新领')
+      setText('appActionSub', '下载后用手机号注册，重新领 ' + days + ' 天体验会员，记录和邀请关系仍保留。')
+      return
+    }
+
+    if (claim.isNew) {
+      setText('guestText', '已为你锁定 ' + days + ' 天游客会员' + (expiresAt ? '（至 ' + expiresAt + '）' : ''))
+      setText('appActionTitle', '先锁游客会员，再下载 App')
+    } else {
+      setText('guestText', '游客会员已生效' + (expiresAt ? '（至 ' + expiresAt + '）' : ''))
+      setText('appActionTitle', '游客会员已锁定，下载 App 保存权益')
+    }
+    show($('bindRow'))
+    setText('appActionSub', '下载后用手机号注册即可；想保留这次游客权益，先绑定手机号，再用同一手机号登录。')
+  }
+
+  function openBindModal() {
+    if (!guestToken) {
+      toast('游客身份还没准备好，请刷新后再试')
+      return
+    }
+    if (guestUser && !guestUser.isGuest) {
+      toast('手机号已经绑定')
+      return
+    }
+    setText('bindError', '')
+    hide($('bindError'))
+    show($('bindModal'))
+  }
+
+  function closeBindModal() {
+    hide($('bindModal'))
+  }
+
+  function bindGuest() {
+    var phone = String(($('bindPhone') && $('bindPhone').value) || '').trim()
+    var password = String(($('bindPassword') && $('bindPassword').value) || '')
+    if (!/^\d{6,}$/.test(phone)) {
+      setText('bindError', '手机号格式不正确')
+      show($('bindError'))
+      return
+    }
+    if (password.length < 6) {
+      setText('bindError', '密码至少 6 位')
+      show($('bindError'))
+      return
+    }
+    if (!guestToken) {
+      setText('bindError', '游客身份还没准备好，请刷新后再试')
+      show($('bindError'))
+      return
+    }
+
+    setText('bindSubmit', '绑定中...')
+    $('bindSubmit').disabled = true
+    postJson('/api/auth/guest/bind', { phone: phone, password: password }, guestToken)
+      .then(function (data) {
+        if (data && data.token) guestToken = data.token
+        if (data && data.user) guestUser = data.user
+        hide($('bindModal'))
+        updateGuestUI({
+          user: data.user,
+          guestDays: 3,
+          expiresAt: data.user && data.user.memberExpiresAt
+        })
+        setText('guestText', '手机号 ' + maskPhone(phone) + ' 已绑定，游客会员和邀请关系已保留')
+        toast('绑定成功，下载 App 后用手机号登录')
+      })
+      .catch(function (e) {
+        setText('bindError', e && e.message ? e.message : '绑定失败，请稍后再试')
+        show($('bindError'))
+      })
+      .then(function () {
+        setText('bindSubmit', '确认绑定')
+        $('bindSubmit').disabled = false
+      })
+  }
+
   function renderGua(preview) {
     var row = $('guaRow')
     if (!row) return
@@ -112,7 +298,7 @@
 
     setText('hook', data && data.title ? data.title : '今日一卦')
     setText('fromLine', '来自 ' + ((data && data.inviterName) || '易德天机好友') + ' 的分享')
-    setText('guestText', '下载 App 用手机号注册，领 ' + days + ' 天体验会员')
+    setText('guestText', '正在为你锁定 ' + days + ' 天游客会员...')
     renderGua(preview)
 
     var quote = preview.tiYong && preview.tiYong.text ? preview.tiYong.text : ''
@@ -153,7 +339,15 @@
     }
 
     getJson('/api/share/draw/' + encodeURIComponent(shareId))
-      .then(renderShare)
+      .then(function (data) {
+        renderShare(data)
+        return claimGuest(shareId).catch(function () {
+          var days = Number(data && data.guestDays) || 3
+          setText('guestBadge', '新人福利')
+          setText('guestText', '下载 App 用手机号注册，领 ' + days + ' 天体验会员')
+          hide($('bindRow'))
+        })
+      })
       .catch(function (e) {
         showError(e && e.message ? e.message : '分享已失效')
       })
@@ -162,7 +356,7 @@
   function loadVersion() {
     return getJson('/api/version/latest')
       .then(function (data) {
-        var url = data && data.version && data.version.apk_url ? data.version.apk_url : ''
+        var url = data && data.version ? (data.version.download_url || data.version.apk_url || '') : ''
         if (!url) return
         apkUrl = /^https?:\/\//i.test(url) ? url : API + url
       })
@@ -237,7 +431,14 @@
       if (apkUrl) {
         copyDownloadLink()
       } else {
-        loadVersion().then(copyDownloadLink)
+        loadVersion().then(function () {
+          if (apkUrl) {
+            copyDownloadLink()
+          } else {
+            closeWechatModal()
+            toast('安装包准备中，请稍后再试')
+          }
+        })
       }
       return
     }
@@ -266,10 +467,16 @@
     $('downloadBtn').addEventListener('click', downloadApp)
     $('downloadBtn2').addEventListener('click', downloadApp)
     $('errorDownload').addEventListener('click', downloadApp)
+    $('bindBtn').addEventListener('click', openBindModal)
+    $('bindSubmit').addEventListener('click', bindGuest)
     $('closeModal').addEventListener('click', closeWechatModal)
     $('copyBtn').addEventListener('click', copyDownloadLink)
     $('wxModal').addEventListener('click', function (e) {
       if (e.target === $('wxModal')) closeWechatModal()
+    })
+    $('bindClose').addEventListener('click', closeBindModal)
+    $('bindModal').addEventListener('click', function (e) {
+      if (e.target === $('bindModal')) closeBindModal()
     })
 
     loadShare()
