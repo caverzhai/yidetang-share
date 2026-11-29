@@ -170,8 +170,6 @@
     if (!claim.user.isGuest) {
       setText('guestText', '手机号 ' + maskPhone(claim.user.phone) + ' 已绑定，游客会员和邀请关系已保留')
       hide($('bindRow'))
-      setText('appActionTitle', '手机号已绑定，下载 App 直接登录')
-      setText('appActionSub', '下载 App 后用这个手机号和密码登录，3 天会员、邀请关系和记录都会保留。')
       return
     }
 
@@ -180,20 +178,15 @@
       setText('guestBadge', '已到期')
       setText('guestText', '上次的游客会员已到期，下载 App 用手机号注册可领 ' + days + ' 天')
       hide($('bindRow'))
-      setText('appActionTitle', '游客会员已到期，下载 App 重新领')
-      setText('appActionSub', '下载后用手机号注册，重新领 ' + days + ' 天体验会员，记录和邀请关系仍保留。')
       return
     }
 
     if (claim.isNew) {
       setText('guestText', '已为你锁定 ' + days + ' 天游客会员' + (expiresAt ? '（至 ' + expiresAt + '）' : ''))
-      setText('appActionTitle', '先锁游客会员，再下载 App')
     } else {
       setText('guestText', '游客会员已生效' + (expiresAt ? '（至 ' + expiresAt + '）' : ''))
-      setText('appActionTitle', '游客会员已锁定，下载 App 保存权益')
     }
     show($('bindRow'))
-    setText('appActionSub', '下载后用手机号注册即可；想保留这次游客权益，先绑定手机号，再用同一手机号登录。')
   }
 
   function openBindModal() {
@@ -451,10 +444,11 @@
 
   function init() {
     if (isWechat) {
-      show($('wechatTip'))
       setText('downloadBtn', '复制下载链接，去浏览器下载')
-      setText('downloadBtn2', '复制下载链接（安卓）')
       setText('errorDownload', '复制下载链接，去浏览器下载')
+      setText('noteText', '微信内点击会复制下载链接，打开浏览器粘贴下载')
+    } else {
+      setText('noteText', '安卓安装包约 5.4MB · 免费下载')
     }
     if (cfg.fullAppUrl) {
       var fullLink = $('fullAppLink')
@@ -465,7 +459,6 @@
     }
 
     $('downloadBtn').addEventListener('click', downloadApp)
-    $('downloadBtn2').addEventListener('click', downloadApp)
     $('errorDownload').addEventListener('click', downloadApp)
     $('bindBtn').addEventListener('click', openBindModal)
     $('bindSubmit').addEventListener('click', bindGuest)

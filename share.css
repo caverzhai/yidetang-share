@@ -62,7 +62,9 @@ button, a { -webkit-tap-highlight-color: transparent; }
   padding: 10px 12px;
   border-radius: 12px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
+  row-gap: 6px;
   gap: 8px;
   font-size: 12.5px;
   line-height: 1.5;
@@ -70,23 +72,63 @@ button, a { -webkit-tap-highlight-color: transparent; }
   color: #7c5a1e;
   border: 1px solid #ead8b8;
 }
+#guestText { flex: 1 1 210px; min-width: 0; }
 .gs-badge { flex: 0 0 auto; padding: 2px 7px; border-radius: 999px; background: #9c2b1e; color: #fff; font-size: 11px; }
 .guest-strip.locked { background: #f2f7ec; color: #4f6a45; border-color: #dce8d4; }
 .guest-strip.locked .gs-badge { background: #58784b; }
 .guest-strip.expired { background: #fdf1e7; color: #8a5220; border-color: #f0d8bf; }
 .guest-strip.expired .gs-badge { background: #b46a2a; }
-.bind-row { margin-top: 9px; text-align: center; }
+.bind-row { margin: 0 0 0 auto; text-align: right; }
 .bind-link {
-  border: none;
-  background: none;
-  color: #9c2b1e;
-  font-size: 12.5px;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  border: 1px solid #cfe0c5;
+  border-radius: 999px;
+  background: #fff;
+  color: #58784b;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-decoration: none;
   cursor: pointer;
-  padding: 4px 6px;
+  padding: 2px 9px;
+  white-space: nowrap;
 }
+.bind-link:hover { background: #f7fbf3; }
+
+.feature-panel {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed #e8d5b6;
+}
+.feature-panel-title { margin: 0 0 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; color: #9c2b1e; }
+.feature-panel .feature-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 0;
+}
+.feature-panel .feature-item {
+  padding: 12px 4px 10px;
+  border-radius: 12px;
+  background: #fbf1e3;
+  border: 1px solid #f0e1cb;
+  text-align: center;
+}
+.feature-panel .fi-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 auto 6px;
+  border-radius: 50%;
+  background: #9c2b1e;
+  color: #fff;
+  font-family: "Songti SC", "STSong", "SimSun", serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
+}
+.feature-panel .feature-item b { display: block; font-size: 11.5px; font-weight: 600; color: #332417; }
+.feature-panel .feature-item em { display: block; margin-top: 2px; font-style: normal; font-size: 9px; color: #8a745b; white-space: nowrap; transform: scale(.94); }
 
 .gua-row { display: flex; gap: 8px; margin-top: 18px; }
 .gua-cell {
