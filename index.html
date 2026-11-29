@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f3e7d1" />
+  <title>易德天机 · 好友分享</title>
+  <link rel="stylesheet" href="./share.css" />
+  <script src="./config.js"></script>
+  <script src="./share.js" defer></script>
+</head>
+<body>
+  <div class="share-page">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+
+    <main class="share-box">
+      <div class="brand">易 德 天 机</div>
+      <div class="kicker">好友分享 · 每日一卦</div>
+      <div id="hook" class="hook">今日一卦</div>
+
+      <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>正在打开这一卦...</p>
+      </div>
+
+      <div id="error" class="error hidden">
+        <p id="errorText">分享已失效</p>
+        <button id="errorDownload" class="main-btn" type="button">下载 App，查看完整功能</button>
+      </div>
+
+      <div id="content" class="hidden">
+        <div id="fromLine" class="from-line"></div>
+
+        <div class="guest-strip">
+          <span class="gs-badge">新人福利</span>
+          <span id="guestText">下载 App 用手机号注册，领 3 天体验会员</span>
+        </div>
+
+        <div id="guaRow" class="gua-row"></div>
+
+        <div id="quoteCard" class="quote-card hidden">
+          <div class="quote-label">这一卦的落点</div>
+          <p id="quoteText"></p>
+        </div>
+
+        <div id="summaryCard" class="summary-card hidden">
+          <div class="quote-label">卦象大意</div>
+          <p id="summaryText"></p>
+        </div>
+
+        <button id="downloadBtn" class="main-btn" type="button">下载 App，查看完整功能</button>
+        <a id="fullAppLink" class="full-link hidden" href="#">在网页里直接使用</a>
+        <p class="note">完整卦象、会员和抽签记录，下载 App 后都能看。</p>
+      </div>
+    </main>
+
+    <section class="app-card">
+      <div class="app-eyebrow">易德天机 · App 专属</div>
+      <div class="app-title">下载 App，手机号注册就能用</div>
+
+      <div class="feature-grid">
+        <div class="feature-item"><span class="fi-icon">八</span><b>八字排盘</b><em>四柱大运流年</em></div>
+        <div class="feature-item"><span class="fi-icon">名</span><b>姓名测评</b><em>卦象五行事业</em></div>
+        <div class="feature-item"><span class="fi-icon">卦</span><b>每日一卦</b><em>抽签问卦</em></div>
+        <div class="feature-item"><span class="fi-icon">衣</span><b>五行穿衣</b><em>每日搭配</em></div>
+        <div class="feature-item"><span class="fi-icon">师</span><b>老师预约</b><em>一对一详批</em></div>
+        <div class="feature-item"><span class="fi-icon">物</span><b>开运商城</b><em>好物与课程</em></div>
+      </div>
+
+      <div class="app-action">
+        <div class="app-action-title">下载后注册，可领体验会员</div>
+        <p class="app-action-sub">下载后用手机号注册即可，会员和记录都保存在 App 里。</p>
+        <button id="downloadBtn2" class="bind-btn" type="button">下载 App（安卓）</button>
+        <p id="wechatTip" class="wx-tip hidden">
+          微信内不能直接下载：点右上角「…」→「在浏览器打开」，再点下载。
+        </p>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div id="wxModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="wxModalTitle">
+    <div class="modal-card">
+      <div id="wxModalTitle" class="modal-title">请先在浏览器打开</div>
+      <p class="modal-text">微信内不能直接下载安装包。请点右上角「…」→「在浏览器打开」，再点下载。</p>
+      <button id="copyBtn" class="modal-btn" type="button">复制本页链接</button>
+      <button id="closeModal" class="modal-ghost" type="button">我知道了</button>
+    </div>
+  </div>
+</body>
+</html>
