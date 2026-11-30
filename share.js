@@ -407,20 +407,14 @@
   function copyDownloadLink() {
     var link = apkUrl || location.href
     copyText(link, function () {
-      setText('wxModalTitle', '下载链接已复制')
-      setText('wxModalText', '请打开手机浏览器，把刚才复制的链接粘贴到地址栏，就能直接下载安装包。')
-      setText('copyBtn', '再复制一次')
       toast('下载链接已复制')
     }, function () {
-      setText('wxModalTitle', '请复制下载链接')
-      setText('wxModalText', '自动复制失败，请点下面的按钮再试一次，然后打开浏览器粘贴下载。')
-      setText('copyBtn', '复制下载链接')
+      toast('复制失败，请再点一次')
     })
   }
 
   function downloadApp() {
     if (isWechat) {
-      openWechatModal('正在复制下载链接...')
       if (apkUrl) {
         copyDownloadLink()
       } else {
@@ -428,7 +422,6 @@
           if (apkUrl) {
             copyDownloadLink()
           } else {
-            closeWechatModal()
             toast('安装包准备中，请稍后再试')
           }
         })
