@@ -406,6 +406,10 @@
     show($('productContent'))
   }
 
+  function productFallbackUrl(id) {
+    return API + '/go/product/' + encodeURIComponent(id) + '?try=1'
+  }
+
   function buyProduct(id) {
     if (isWechat) {
       showActionModal(
@@ -419,17 +423,17 @@
 
     var ua = navigator.userAgent || ''
     if (/Android/i.test(ua)) {
-      if (/Chrome|Chromium|SamsungBrowser|EdgA/i.test(ua)) {
+      // 国产浏览器 UA 里常带 Chrome 字样，但不一定支持 intent://，这类直接进落地页
+      var vendorBrowser = /HuaweiBrowser|MiuiBrowser|VivoBrowser|OppoBrowser|HeyTapBrowser|UCBrowser|Quark|MQQBrowser|QQBrowser/i.test(ua)
+      if (!vendorBrowser && /Chrome|Chromium|SamsungBrowser|EdgA/i.test(ua)) {
+        // 真 Chrome 系：已安装直接拉起 App；未安装自动回落下载页
         var host = API.replace(/^https?:\/\//i, '').replace(/\/+$/, '')
-        var fallback = API + '/go/product/' + encodeURIComponent(id) + '?try=1'
         location.href = 'intent://' + host + '/go/product/' + encodeURIComponent(id) +
           '#Intent;scheme=https;package=com.yidetang.app;S.browser_fallback_url=' +
-          encodeURIComponent(fallback) + ';end'
+          encodeURIComponent(productFallbackUrl(id)) + ';end'
       } else {
-        location.href = 'yidetang://product/' + encodeURIComponent(id)
-        setTimeout(function () {
-          if (!document.hidden) location.href = API + '/go/product/' + encodeURIComponent(id) + '?try=1'
-        }, 1400)
+        // 其他安卓浏览器不支持 intent://，直接进带“打开/下载”按钮的落地页
+        location.href = productFallbackUrl(id)
       }
       return
     }
@@ -457,14 +461,23 @@
   function initProduct(id) {
     hide(shareBox)
     show(productBox)
+    var ua = navigator.userAgent || ''
+    var isAndroid = /Android/i.test(ua)
     if (isWechat) {
       setText('productNote', '微信内可查看商品；购买请点右上角「···」选择在浏览器打开')
+    } else if (isAndroid) {
+      setText('productNote', '已安装会自动打开易德天机；未安装会自动进入下载页')
+      show($('apkFallback'))
     } else {
-      setText('productNote', '已安装易德天机可直接进入商品详情；未安装会引导下载')
+      setText('productNote', '点击购买进入网页版商品详情')
     }
 
     $('buyBtn').addEventListener('click', function () {
       buyProduct(id)
+    })
+    $('apkFallbackLink').addEventListener('click', function (e) {
+      e.preventDefault()
+      location.href = apkUrl || (API + '/download/yidetang.apk')
     })
     $('copyBtn').addEventListener('click', copyDownloadLink)
     $('closeModal').addEventListener('click', closeWechatModal)
@@ -472,6 +485,7 @@
       if (e.target === $('wxModal')) closeWechatModal()
     })
     loadProduct(id)
+    loadVersion()
   }
 
   function showError(message) {
