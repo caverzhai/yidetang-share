@@ -1,1 +1,130 @@
-PLACEHOLDER
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f3e7d1" />
+  <title>易德天机 · 好友分享</title>
+  <link rel="stylesheet" href="./share.css" />
+  <script src="./config.js"></script>
+  <script src="./share.js?v=20261203-product" defer></script>
+</head>
+<body>
+  <div class="share-page">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+
+    <main id="shareBox" class="share-box">
+      <div class="brand">易 德 天 机</div>
+      <div class="kicker">好友分享 · 每日一卦</div>
+      <div id="hook" class="hook">今日一卦</div>
+
+      <div id="loading" class="loading">
+        <div class="spinner"></div>
+        <p>正在打开这一卦...</p>
+      </div>
+
+      <div id="error" class="error hidden">
+        <p id="errorText">分享已失效</p>
+        <button id="errorDownload" class="main-btn" type="button">下载 App，领 3 天会员</button>
+      </div>
+
+      <div id="content" class="hidden">
+        <div id="fromLine" class="from-line"></div>
+
+        <div id="guestStrip" class="guest-strip">
+          <span id="guestBadge" class="gs-badge">新人福利</span>
+          <span id="guestText">正在为你锁定游客会员...</span>
+          <div id="bindRow" class="bind-row hidden">
+            <button id="bindBtn" class="bind-link" type="button">绑定手机号</button>
+          </div>
+        </div>
+
+        <div id="guaRow" class="gua-row"></div>
+
+        <div id="quoteCard" class="quote-card hidden">
+          <div class="quote-label">这一卦的落点</div>
+          <p id="quoteText"></p>
+        </div>
+
+        <div id="summaryCard" class="summary-card hidden">
+          <div class="quote-label">卦象大意</div>
+          <p id="summaryText"></p>
+        </div>
+
+        <div class="feature-panel">
+          <p class="feature-panel-title">下载后还能用</p>
+          <div class="feature-grid">
+            <div class="feature-item"><span class="fi-icon">命</span><b>八字排盘</b><em>四柱大运流年</em></div>
+            <div class="feature-item"><span class="fi-icon">名</span><b>姓名测评</b><em>卦象五行事业</em></div>
+            <div class="feature-item"><span class="fi-icon">卦</span><b>每日一卦</b><em>抽签问卦</em></div>
+            <div class="feature-item"><span class="fi-icon">衣</span><b>五行穿衣</b><em>每日搭配</em></div>
+            <div class="feature-item"><span class="fi-icon">师</span><b>老师预约</b><em>一对一详批</em></div>
+            <div class="feature-item"><span class="fi-icon">物</span><b>开运商城</b><em>好物与课程</em></div>
+          </div>
+        </div>
+
+        <button id="downloadBtn" class="main-btn" type="button">下载 App，领 3 天会员看完整卦象</button>
+        <a id="fullAppLink" class="full-link hidden" href="#">在网页里直接使用</a>
+        <p id="noteText" class="note">安卓安装包约 5.4MB · 免费下载</p>
+      </div>
+    </main>
+
+    <section id="productBox" class="share-box product-box hidden">
+      <div class="brand">易 德 天 机</div>
+      <div class="kicker">官方商城 · 商品详情</div>
+
+      <div id="productLoading" class="loading">
+        <div class="spinner"></div>
+        <p>正在打开商品...</p>
+      </div>
+
+      <div id="productError" class="error hidden">
+        <p id="productErrorText">商品不存在或已下架</p>
+      </div>
+
+      <div id="productContent" class="hidden">
+        <div class="product-cover">
+          <img id="productImage" src="" alt="" />
+        </div>
+        <div class="product-info">
+          <span id="productKind" class="product-kind">开运好物</span>
+          <h1 id="productName" class="product-name"></h1>
+          <div id="productPrice" class="product-price"></div>
+          <div id="productSpecs" class="product-specs"></div>
+        </div>
+        <div class="product-desc-title">商品说明</div>
+        <div id="productDesc" class="product-desc"></div>
+        <div id="productStock" class="product-stock"></div>
+        <button id="buyBtn" class="main-btn" type="button">立即购买 · 进入易德天机</button>
+        <p id="productNote" class="note">微信内可查看商品；购买请点右上角「···」选择在浏览器打开</p>
+      </div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+
+  <div id="wxModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="wxModalTitle">
+    <div class="modal-card">
+      <div id="wxModalTitle" class="modal-title">下载链接已复制</div>
+      <p id="wxModalText" class="modal-text">正在复制下载链接...</p>
+      <button id="copyBtn" class="modal-btn" type="button">再复制一次</button>
+      <button id="closeModal" class="modal-ghost" type="button">我知道了</button>
+    </div>
+  </div>
+
+  <div id="bindModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bindModalTitle">
+    <div class="modal-card">
+      <div id="bindModalTitle" class="modal-title">绑定手机号，锁定游客权益</div>
+      <p class="modal-text">绑定后下载 App，用这个手机号和密码登录，3 天会员、邀请关系和记录都保留。</p>
+      <label class="field-label" for="bindPhone">手机号</label>
+      <input id="bindPhone" class="field-input" type="tel" inputmode="numeric" maxlength="20" placeholder="输入手机号" />
+      <label class="field-label" for="bindPassword">设置登录密码</label>
+      <input id="bindPassword" class="field-input" type="password" maxlength="32" placeholder="至少 6 位" />
+      <p id="bindError" class="field-error hidden"></p>
+      <button id="bindSubmit" class="modal-btn" type="button">确认绑定</button>
+      <button id="bindClose" class="modal-ghost" type="button">稍后再说</button>
+    </div>
+  </div>
+</body>
+</html>
