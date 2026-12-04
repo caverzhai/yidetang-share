@@ -73,12 +73,24 @@
     match = path.match(/\/p\/(\d+)/)
     if (match) return match[1]
 
+    // 优先从完整地址里取，兼容微信跳转时把 ?from=... 拼到 query 前面/后面的情况
+    match = String(location.href || '').match(/[?&]productId=(\d+)/)
+    if (match) return match[1]
+
     try {
       var query = new URLSearchParams(location.search)
-      return query.get('productId') || ''
+      var id = query.get('productId') || query.get('p') || ''
+      return /^\d+$/.test(id) ? id : ''
     } catch (e) {
       return ''
     }
+  }
+
+  // 静态商品页的规范地址：商品 id 放 query，不放 hash，避免微信跳浏览器时被截掉
+  function productPageUrl(id) {
+    var base = String(location.href || '').split('#')[0].split('?')[0]
+    base = base.replace(/index\.html?$/i, '').replace(/\/+$/, '')
+    return base + '/?productId=' + encodeURIComponent(id) + '&src=poster'
   }
 
   function getJson(path) {
@@ -414,9 +426,9 @@
     if (isWechat) {
       showActionModal(
         '微信内请用浏览器打开',
-        '微信内不能直接打开 App 下单。请点右上角「···」选择“在浏览器打开”，再点购买；也可以先复制购买链接，到浏览器粘贴打开。',
-        '复制购买链接',
-        API + '/go/product/' + encodeURIComponent(id)
+        '微信内不能直接打开 App 下单。请点右上角「···」选择“在浏览器打开”，浏览器会直接显示这个商品页；也可以先复制商品页链接，到浏览器粘贴打开。',
+        '复制商品页链接',
+        productPageUrl(id)
       )
       return
     }
@@ -590,7 +602,7 @@
   function copyDownloadLink() {
     var link = copyTarget || apkUrl || location.href
     copyText(link, function () {
-      toast(copyTarget ? '购买链接已复制' : '下载链接已复制')
+      toast(copyTarget ? '商品页链接已复制' : '下载链接已复制')
     }, function () {
       toast('复制失败，请再点一次')
     })
