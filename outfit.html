@@ -25,7 +25,7 @@
     .o-dot { width: 12px; height: 12px; flex: none; border-radius: 50%; }
     .o-tip { margin: 12px 2px 0; font-size: 11.5px; line-height: 1.7; color: #9a8468; }
     .o-extra {
-      margin-top: 18px; padding: 14px 14px 8px; border-radius: 14px;
+      margin-top: 18px; padding: 14px 14px 6px; border-radius: 14px;
       background: rgba(255,255,255,.55); border: 1px solid rgba(139,104,54,.14);
     }
     .o-extra-title { margin-bottom: 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; color: #9c2b1e; }
@@ -68,7 +68,7 @@
         <div class="o-extra">
           <div class="o-extra-title">配齐更顺</div>
           <div class="o-grid">
-            <div class="o-item"><span>胸针</span><b id="oBrooch"></b></div>
+            <div class="o-item o-wide"><span>胸针</span><b id="oBrooch"></b></div>
             <div class="o-item"><span>腰带</span><b id="oBelt"></b></div>
             <div class="o-item"><span>钱包</span><b id="oWallet"></b></div>
             <div class="o-item o-wide"><span>坐躺方位</span><b id="oDirection"></b></div>
@@ -99,19 +99,19 @@
         try { return new URLSearchParams(location.search).get(name) || '' } catch (e) { return '' }
       }
 
+      // 色块：按已知色卡匹配底色，显示仍用原文（保留「色」字），去掉「都可以」这类语气词
       function swatches(text, map) {
         var keys = Object.keys(map || {}).sort(function (a, b) { return b.length - a.length })
         if (!text) return []
         return String(text)
           .replace(/都可以/g, '')
-          .replace(/色/g, '')
           .split(/[、,，]|或/)
           .map(function (s) { return s.trim() })
           .filter(Boolean)
           .map(function (word) {
+            var bare = word.replace(/色$/, '')
             var key = ''
-            for (var i = 0; i < keys.length; i++) { if (word.indexOf(keys[i]) >= 0) { key = keys[i]; break } }
-            if (!key) { for (var j = 0; j < keys.length; j++) { if (keys[j].indexOf(word) >= 0) { key = keys[j]; break } } }
+            for (var i = 0; i < keys.length; i++) { if (word.indexOf(keys[i]) >= 0 || keys[i].indexOf(bare) >= 0) { key = keys[i]; break } }
             return { label: word, color: key ? map[key] : '' }
           })
       }
