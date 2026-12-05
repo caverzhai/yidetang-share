@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#f3e7d1" />
+  <title>今日五行穿衣｜易德天机</title>
+  <link rel="stylesheet" href="./share.css?v=20261205-outfit" />
+  <style>
+    .o-hook { margin-top: 4px; font-size: 30px; line-height: 1.25; }
+    .o-scene {
+      display: inline-block; margin: 10px 0 2px; padding: 4px 12px; border-radius: 999px;
+      background: rgba(156,43,30,.08); border: 1px solid rgba(156,43,30,.16);
+      color: #9c2b1e; font-size: 12.5px; font-weight: 600;
+    }
+    .o-rows { margin-top: 16px; border-top: 1px solid rgba(156,43,30,.10); }
+    .o-row { display: flex; gap: 14px; padding: 14px 2px; border-bottom: 1px solid rgba(156,43,30,.10); }
+    .o-label { flex: none; width: 46px; padding-top: 3px; font-size: 13px; letter-spacing: 1px; color: #9a8468; }
+    .o-value { flex: 1; display: flex; flex-wrap: wrap; gap: 8px; }
+    .o-chip {
+      display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px 4px 8px;
+      border-radius: 999px; background: rgba(255,255,255,.75); border: 1px solid rgba(139,104,54,.18);
+      font-family: "Songti SC", "STSong", "SimSun", serif; font-size: 15px; color: #33281f;
+    }
+    .o-dot { width: 12px; height: 12px; flex: none; border-radius: 50%; }
+    .o-tip { margin: 12px 2px 0; font-size: 11.5px; line-height: 1.7; color: #9a8468; }
+    .o-extra {
+      margin-top: 18px; padding: 14px 14px 8px; border-radius: 14px;
+      background: rgba(255,255,255,.55); border: 1px solid rgba(139,104,54,.14);
+    }
+    .o-extra-title { margin-bottom: 10px; font-size: 11.5px; font-weight: 600; letter-spacing: .08em; color: #9c2b1e; }
+    .o-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 14px; }
+    .o-item { display: flex; flex-direction: column; gap: 3px; }
+    .o-item span { font-size: 10.5px; letter-spacing: .05em; color: #9a8468; }
+    .o-item b { font-size: 12.5px; font-weight: 600; line-height: 1.6; color: #33281f; }
+    .o-item.o-wide { grid-column: 1 / -1; }
+    .outfit-box .main-btn { margin-top: 20px; }
+  </style>
+</head>
+<body>
+  <div class="share-page">
+    <div class="orb orb-a"></div>
+    <div class="orb orb-b"></div>
+
+    <section class="share-box outfit-box">
+      <div class="brand">易 德 天 机</div>
+      <div class="kicker">每日五行穿衣 · 好友分享</div>
+      <div id="oDate" class="hook o-hook">今日穿搭</div>
+      <div id="oScene" class="o-scene"></div>
+
+      <div id="oLoading" class="loading">
+        <div class="spinner"></div>
+        <p>正在打开今日穿搭...</p>
+      </div>
+
+      <div id="oError" class="error hidden">
+        <p id="oErrorText">今日穿搭暂时打不开</p>
+      </div>
+
+      <div id="oContent" class="hidden">
+        <div class="o-rows">
+          <div class="o-row"><span class="o-label">上衣</span><span id="oTop" class="o-value"></span></div>
+          <div class="o-row"><span class="o-label">下装</span><span id="oBottom" class="o-value"></span></div>
+          <div class="o-row"><span class="o-label">鞋子</span><span id="oShoes" class="o-value"></span></div>
+        </div>
+        <p class="o-tip">上身穿给的是自己，下身穿给的是对方、环境、客户。</p>
+
+        <div class="o-extra">
+          <div class="o-extra-title">配齐更顺</div>
+          <div class="o-grid">
+            <div class="o-item"><span>胸针</span><b id="oBrooch"></b></div>
+            <div class="o-item"><span>腰带</span><b id="oBelt"></b></div>
+            <div class="o-item"><span>钱包</span><b id="oWallet"></b></div>
+            <div class="o-item o-wide"><span>坐躺方位</span><b id="oDirection"></b></div>
+            <div class="o-item"><span>床上四件套</span><b id="oBedding"></b></div>
+            <div class="o-item"><span>微信头像</span><b id="oAvatar"></b></div>
+          </div>
+        </div>
+
+        <button id="oDownload" class="main-btn" type="button">下载 App 看我的专属配色</button>
+        <p id="oNote" class="note">专属配色按本人八字与当日五行算，App 里免费可试一次</p>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict'
+      var API = 'https://yidetang.up.railway.app'
+      var isWechat = /MicroMessenger/i.test(navigator.userAgent || '')
+      var apkUrl = API + '/download/yidetang.apk'
+
+      function $(id) { return document.getElementById(id) }
+      function setText(id, text) { var el = $(id); if (el) el.textContent = text == null ? '' : String(text) }
+      function show(el) { if (el) el.classList.remove('hidden') }
+      function hide(el) { if (el) el.classList.add('hidden') }
+
+      function param(name) {
+        try { return new URLSearchParams(location.search).get(name) || '' } catch (e) { return '' }
+      }
+
+      function swatches(text, map) {
+        var keys = Object.keys(map || {}).sort(function (a, b) { return b.length - a.length })
+        if (!text) return []
+        return String(text)
+          .replace(/都可以/g, '')
+          .replace(/色/g, '')
+          .split(/[、,，]|或/)
+          .map(function (s) { return s.trim() })
+          .filter(Boolean)
+          .map(function (word) {
+            var key = ''
+            for (var i = 0; i < keys.length; i++) { if (word.indexOf(keys[i]) >= 0) { key = keys[i]; break } }
+            if (!key) { for (var j = 0; j < keys.length; j++) { if (keys[j].indexOf(word) >= 0) { key = keys[j]; break } } }
+            return { label: word, color: key ? map[key] : '' }
+          })
+      }
+
+      function renderValue(id, text, map) {
+        var el = $(id)
+        if (!el) return
+        el.textContent = ''
+        var items = swatches(text, map)
+        if (!items.length) { el.textContent = text || ''; return }
+        items.forEach(function (item) {
+          var chip = document.createElement('span')
+          chip.className = 'o-chip'
+          if (item.color) {
+            var dot = document.createElement('i')
+            dot.className = 'o-dot'
+            dot.style.background = item.color
+            if (/^#(f|e)[0-9a-f]{5}$/i.test(String(item.color))) dot.style.border = '1px solid rgba(80,60,40,.28)'
+            chip.appendChild(dot)
+          }
+          chip.appendChild(document.createTextNode(item.label))
+          el.appendChild(chip)
+        })
+      }
+
+      function copyText(text, done) {
+        function fallback() {
+          var input = document.createElement('textarea')
+          input.value = text
+          input.style.position = 'fixed'
+          input.style.top = '0'
+          input.style.left = '0'
+          input.style.width = '1px'
+          input.style.height = '1px'
+          input.style.opacity = '0.01'
+          document.body.appendChild(input)
+          input.focus()
+          input.select()
+          try { document.execCommand('copy') } catch (e) {}
+          document.body.removeChild(input)
+          if (done) done()
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText && window.isSecureContext) {
+          navigator.clipboard.writeText(text).then(function () { if (done) done() }, fallback)
+        } else {
+          fallback()
+        }
+      }
+
+      function download() {
+        if (isWechat) {
+          copyText(apkUrl, function () {
+            setText('oNote', '下载链接已复制，到手机浏览器粘贴打开即可安装')
+          })
+          return
+        }
+        location.href = apkUrl
+      }
+
+      function render(data) {
+        var map = data.swatch || {}
+        setText('oDate', data.dateText || '今日穿搭')
+        setText('oScene', data.sceneText || '')
+        renderValue('oTop', data.cur && data.cur.top, map)
+        renderValue('oBottom', data.cur && data.cur.bottom, map)
+        renderValue('oShoes', data.cur && data.cur.shoes, map)
+        var extra = data.extra || {}
+        setText('oBrooch', extra.brooch)
+        setText('oBelt', extra.belt)
+        setText('oWallet', extra.wallet)
+        setText('oDirection', extra.direction)
+        setText('oBedding', extra.bedding)
+        setText('oAvatar', extra.avatar)
+        document.title = (data.dateText || '今日') + ' 五行穿衣｜易德天机'
+        hide($('oLoading'))
+        hide($('oError'))
+        show($('oContent'))
+      }
+
+      function fail(message) {
+        setText('oErrorText', message || '今日穿搭暂时打不开')
+        hide($('oLoading'))
+        show($('oError'))
+      }
+
+      function init() {
+        if (isWechat) {
+          setText('oDownload', '复制下载链接，去浏览器安装')
+          setText('oNote', '微信内可以直接看今日穿搭；要装 App 点上面按钮复制链接，到浏览器打开')
+        }
+        $('oDownload').addEventListener('click', download)
+
+        var url = API + '/api/share/outfit?date=' + encodeURIComponent(param('d') || param('date') || '') +
+          '&scene=' + encodeURIComponent(param('scene') || 'seek')
+        fetch(url, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+          .then(function (res) {
+            return res.json().catch(function () { return {} }).then(function (data) {
+              if (!res.ok) throw new Error(data.error || '今日穿搭暂时打不开')
+              return data
+            })
+          })
+          .then(render)
+          .catch(function (e) { fail(e && e.message) })
+      }
+
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init)
+      else init()
+    })()
+  </script>
+</body>
+</html>
