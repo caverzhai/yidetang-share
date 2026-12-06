@@ -5,13 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#f3e7d1" />
   <title>易德天机 · 好友分享</title>
-  <link rel="stylesheet" href="./share.css?v=20261206-invite" />
-  <script src="./config.js"></script>
-  <script src="./share.js?v=20261206-invite" defer></script>
-<style>
-.invite-tip{margin:10px 0 0;padding:9px 12px;border:1px dashed #d9bb92;border-radius:12px;background:#fdf3e0;color:#7a5a31;font-size:13px;line-height:1.6;text-align:center;cursor:pointer}
-.invite-tip b{color:#9c2b1e;letter-spacing:1px;font-size:15px}
-</style>
+  <link rel="stylesheet" href="https://yidetang.up.railway.app/share/share.css?v=20261206-draw" />
+  <script src="https://yidetang.up.railway.app/share/config.js"></script>
+  <script src="https://yidetang.up.railway.app/share/outfit-data.js?v=20261205"></script>
+  <script src="https://yidetang.up.railway.app/share/share.js?v=20261206-draw" defer></script>
 </head>
 <body>
   <div class="share-page">
@@ -30,15 +27,15 @@
 
       <div id="error" class="error hidden">
         <p id="errorText">分享已失效</p>
-        <button id="errorDownload" class="main-btn" type="button">下载 App，领 3 天会员</button>
+        <button id="errorDownload" class="main-btn" type="button">下载 App 看完整功能</button>
       </div>
 
       <div id="content" class="hidden">
         <div id="fromLine" class="from-line"></div>
 
         <div id="guestStrip" class="guest-strip">
-          <span id="guestBadge" class="gs-badge">新人福利</span>
-          <span id="guestText">正在为你锁定游客会员...</span>
+          <span id="guestBadge" class="gs-badge">游客</span>
+          <span id="guestText">正在准备你的游客身份...</span>
           <div id="bindRow" class="bind-row hidden">
             <button id="bindBtn" class="bind-link" type="button">绑定手机号</button>
           </div>
@@ -56,6 +53,28 @@
           <p id="summaryText"></p>
         </div>
 
+        <div class="own-draw hidden" id="ownDraw">
+          <div class="own-draw-head">
+            <span class="own-label">问一件你自己的事</span>
+            <b>在网页上直接起卦，不用下载</b>
+          </div>
+          <div id="ownQuestionChips" class="q-chips"></div>
+          <button id="ownDrawBtn" class="main-btn" type="button">免费抽一卦</button>
+          <p id="ownDrawTip" class="note">每天 1 次免费 · 卦象当场出</p>
+          <div id="ownDrawResult" class="hidden">
+            <div id="ownGuaRow" class="gua-row"></div>
+            <div class="quote-card">
+              <div class="quote-label">这一卦的落点</div>
+              <p id="ownQuoteText"></p>
+            </div>
+            <div class="summary-card">
+              <div class="quote-label">卦象大意</div>
+              <p id="ownSummaryText"></p>
+            </div>
+            <p id="ownDrawNext" class="note"></p>
+          </div>
+        </div>
+
         <div class="feature-panel">
           <p class="feature-panel-title">下载后还能用</p>
           <div class="feature-grid">
@@ -68,11 +87,60 @@
           </div>
         </div>
 
-        <button id="downloadBtn" class="main-btn" type="button">下载 App，领 3 天会员看完整卦象</button>
+        <button id="downloadBtn" class="main-btn" type="button">下载 App：八字排盘 · 姓名详批 · 每周运势</button>
         <a id="fullAppLink" class="full-link hidden" href="#">在网页里直接使用</a>
         <p id="noteText" class="note">安卓安装包约 5.4MB · 免费下载</p>
       </div>
     </main>
+
+    <section id="outfitBox" class="share-box outfit-box hidden">
+      <div class="brand">易 德 天 机</div>
+      <div class="kicker">每日五行穿衣 · 好友分享</div>
+      <div id="outfitDate" class="hook">今日穿搭</div>
+      <div id="outfitScene" class="outfit-scene"></div>
+
+      <div id="outfitLoading" class="loading">
+        <div class="spinner"></div>
+        <p>正在打开今日穿搭...</p>
+      </div>
+
+      <div id="outfitError" class="error hidden">
+        <p id="outfitErrorText">今日穿搭暂时打不开</p>
+      </div>
+
+      <div id="outfitContent" class="hidden">
+        <div class="outfit-rows">
+          <div class="outfit-row">
+            <span class="or-label">上衣</span>
+            <span id="outfitTop" class="or-value"></span>
+          </div>
+          <div class="outfit-row">
+            <span class="or-label">下装</span>
+            <span id="outfitBottom" class="or-value"></span>
+          </div>
+          <div class="outfit-row">
+            <span class="or-label">鞋子</span>
+            <span id="outfitShoes" class="or-value"></span>
+          </div>
+        </div>
+        <p class="outfit-tip">上身穿给的是自己，下身穿给的是对方、环境、客户。</p>
+
+        <div class="outfit-extra">
+          <div class="outfit-extra-title">配齐更顺</div>
+          <div class="extra-grid">
+            <div class="extra-item"><span>胸针</span><b id="outfitBrooch"></b></div>
+            <div class="extra-item"><span>腰带</span><b id="outfitBelt"></b></div>
+            <div class="extra-item"><span>钱包</span><b id="outfitWallet"></b></div>
+            <div class="extra-item wide"><span>坐躺方位</span><b id="outfitDirection"></b></div>
+            <div class="extra-item"><span>床上四件套</span><b id="outfitBedding"></b></div>
+            <div class="extra-item"><span>微信头像</span><b id="outfitAvatar"></b></div>
+          </div>
+        </div>
+
+        <button id="outfitDownloadBtn" class="main-btn" type="button">下载 App 看我的专属配色</button>
+        <p id="outfitNote" class="note">专属配色按本人八字与当日五行算，App 里免费可试一次</p>
+      </div>
+    </section>
 
     <section id="productBox" class="share-box product-box hidden">
       <div class="brand">易 德 天 机</div>
@@ -120,8 +188,8 @@
 
   <div id="bindModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="bindModalTitle">
     <div class="modal-card">
-      <div id="bindModalTitle" class="modal-title">绑定手机号，锁定游客权益</div>
-      <p class="modal-text">绑定后下载 App，用这个手机号和密码登录，3 天会员、邀请关系和记录都保留。</p>
+      <div id="bindModalTitle" class="modal-title">绑定手机号，锁定邀请关系</div>
+      <p class="modal-text">绑定后下载 App，用这个手机号和密码登录，邀请关系、抽卦记录都保留。</p>
       <label class="field-label" for="bindPhone">手机号</label>
       <input id="bindPhone" class="field-input" type="tel" inputmode="numeric" maxlength="20" placeholder="输入手机号" />
       <label class="field-label" for="bindPassword">设置登录密码</label>
