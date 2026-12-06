@@ -21,6 +21,51 @@
   var guestToken = ''
   var guestUser = null
 
+  // 海报/链接里带的分享人邀请码：一路带到 App 注册页，注册后自动绑定
+  function readInvite() {
+    try {
+      var q = new URLSearchParams(location.search)
+      var v = String(q.get('invite') || q.get('inviteCode') || '').trim()
+      return /^[A-Za-z0-9_-]{1,32}$/.test(v) ? v.toUpperCase() : ''
+    } catch (e) {
+      return ''
+    }
+  }
+
+  var INVITE = readInvite()
+
+  function withInvite(url) {
+    if (!INVITE || !url) return url
+    return url + (url.indexOf('?') >= 0 ? '&' : '?') + 'invite=' + encodeURIComponent(INVITE)
+  }
+
+  // 装完 App 再注册的人拿不到链接参数，这里把码显示出来，点一下复制
+  function mountInviteTip(anchorId) {
+    if (!INVITE) return
+    var anchor = $(anchorId)
+    if (!anchor || !anchor.parentNode) return
+    if ($('inviteTip')) {
+      show($('inviteTip'))
+      return
+    }
+    var box = document.createElement('div')
+    box.id = 'inviteTip'
+    box.className = 'invite-tip'
+    box.innerHTML = '注册时填写邀请码 <b>' + INVITE + '</b>（点一下复制）'
+    box.onclick = function () {
+      var input = document.createElement('textarea')
+      input.value = INVITE
+      input.style.position = 'fixed'
+      input.style.opacity = '0.01'
+      document.body.appendChild(input)
+      input.select()
+      try { document.execCommand('copy') } catch (err) { /* 忽略 */ }
+      document.body.removeChild(input)
+      box.innerHTML = '邀请码 <b>' + INVITE + '</b> 已复制，注册时粘贴即可'
+    }
+    anchor.parentNode.insertBefore(box, anchor.nextSibling)
+  }
+
   function $(id) {
     return document.getElementById(id)
   }
@@ -90,7 +135,7 @@
   function productPageUrl(id) {
     var base = String(location.href || '').split('#')[0].split('?')[0]
     base = base.replace(/index\.html?$/i, '').replace(/\/+$/, '')
-    return base + '/?productId=' + encodeURIComponent(id) + '&src=poster'
+    return withInvite(base + '/?productId=' + encodeURIComponent(id) + '&src=poster')
   }
 
   function getJson(path) {
@@ -419,7 +464,7 @@
   }
 
   function productFallbackUrl(id) {
-    return API + '/go/product/' + encodeURIComponent(id) + '?try=1'
+    return withInvite(API + '/go/product/' + encodeURIComponent(id) + '?try=1')
   }
 
   function buyProduct(id) {
@@ -451,7 +496,7 @@
     }
 
     // iOS / 桌面端没有安卓 App，直接进网页版商品页
-    location.href = API + '/#/product/' + encodeURIComponent(id)
+    location.href = withInvite(API + '/#/product/' + encodeURIComponent(id))
   }
 
   function loadProduct(id) {
@@ -496,6 +541,7 @@
     $('wxModal').addEventListener('click', function (e) {
       if (e.target === $('wxModal')) closeWechatModal()
     })
+    mountInviteTip('productNote')
     loadProduct(id)
     loadVersion()
   }
@@ -652,6 +698,8 @@
         show(fullLink)
       }
     }
+
+    mountInviteTip('noteText')
 
     $('downloadBtn').addEventListener('click', downloadApp)
     $('errorDownload').addEventListener('click', downloadApp)
