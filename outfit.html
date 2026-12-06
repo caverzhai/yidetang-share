@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#f3e7d1" />
   <title>今日五行穿衣｜易德天机</title>
-  <link rel="stylesheet" href="./share.css?v=20261205-outfit" />
+  <link rel="stylesheet" href="./share.css?v=20261206-invite" />
+<style>
+.invite-tip{margin:10px 0 0;padding:9px 12px;border:1px dashed #d9bb92;border-radius:12px;background:#fdf3e0;color:#7a5a31;font-size:13px;line-height:1.6;text-align:center;cursor:pointer}
+.invite-tip b{color:#9c2b1e;letter-spacing:1px;font-size:15px}
+</style>
   <style>
     .o-hook { margin-top: 4px; font-size: 30px; line-height: 1.25; }
     .o-scene {
@@ -89,6 +93,32 @@
       var API = 'https://yidetang.up.railway.app'
       var isWechat = /MicroMessenger/i.test(navigator.userAgent || '')
       var apkUrl = API + '/download/yidetang.apk'
+
+      // 海报里带来的邀请码：装完 App 注册时手动填，网页注册则链接自动带过去
+      var INVITE = (function () {
+        try {
+          var q = new URLSearchParams(location.search)
+          var v = String(q.get('invite') || q.get('inviteCode') || '').trim()
+          return /^[A-Za-z0-9_-]{1,32}$/.test(v) ? v.toUpperCase() : ''
+        } catch (e) { return '' }
+      })()
+
+      // 装完 App 再注册的人拿不到链接参数，这里把码显示出来，点一下复制
+      function mountInviteTip() {
+        if (!INVITE) return
+        var anchor = $('oNote')
+        if (!anchor || !anchor.parentNode || $('inviteTip')) return
+        var box = document.createElement('div')
+        box.id = 'inviteTip'
+        box.className = 'invite-tip'
+        box.innerHTML = '注册时填写邀请码 <b>' + INVITE + '</b>（点一下复制）'
+        box.onclick = function () {
+          copyText(INVITE, function () {
+            box.innerHTML = '邀请码 <b>' + INVITE + '</b> 已复制，注册时粘贴即可'
+          })
+        }
+        anchor.parentNode.insertBefore(box, anchor.nextSibling)
+      }
 
       function $(id) { return document.getElementById(id) }
       function setText(id, text) { var el = $(id); if (el) el.textContent = text == null ? '' : String(text) }
@@ -203,6 +233,7 @@
           setText('oNote', '微信内可以直接看今日穿搭；要装 App 点上面按钮复制链接，到浏览器打开')
         }
         $('oDownload').addEventListener('click', download)
+        mountInviteTip()
 
         var url = API + '/api/share/outfit?date=' + encodeURIComponent(param('d') || param('date') || '') +
           '&scene=' + encodeURIComponent(param('scene') || 'seek')
